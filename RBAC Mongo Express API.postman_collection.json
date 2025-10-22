@@ -1,0 +1,288 @@
+{
+	"info": {
+		"_postman_id": "00a837c7-a91a-43ff-8c3a-5c0eb050f32b",
+		"name": "RBAC Mongo Express API",
+		"description": "Tests for RBAC API with Users→Roles→Permissions and nested menu tree.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "46582946"
+	},
+	"item": [
+		{
+			"name": "1 - Admin",
+			"item": [
+				{
+					"name": "Create Subject (auto-generate permissions)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"subject\": \"JobGrade\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/admin/subjects",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"admin",
+								"subjects"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Menu Item (group/folder)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Employee Management\",\n  \"slug\": \"employee-management\",\n  \"is_group\": true,\n  \"order_index\": 2\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/admin/menu-items",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"admin",
+								"menu-items"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Menu Item (leaf → requires permission)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"parent\": \"PUT_PARENT_MENUITEM_ID\",\n  \"title\": \"Job Grade\",\n  \"slug\": \"job-grade\",\n  \"route_path\": \"/employee/setup/work-structures/job-grades\",\n  \"is_group\": false,\n  \"order_index\": 1,\n  \"required_permission_key\": \"JobGrade-List\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/admin/menu-items",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"admin",
+								"menu-items"
+							]
+						},
+						"description": "Parent is the _id returned from creating the parent group. This leaf needs JobGrade-List."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "2 - Me (Visibility)",
+			"item": [
+				{
+					"name": "Menu Tree for this user (via X-User-Id)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-User-Id",
+								"value": "{{user_id}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/me/menu-tree",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"me",
+								"menu-tree"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Menu Tree (simulate perms via X-Permissions)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-Permissions",
+								"value": "{{extra_perms}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/me/menu-tree",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"me",
+								"menu-tree"
+							]
+						},
+						"description": "Set extra_perms environment value like: JobGrade-List,Designation-List"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "3 - Demo Pages (Protected)",
+			"item": [
+				{
+					"name": "JobGrade - List (needs JobGrade-List)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-User-Id",
+								"value": "{{user_id}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/employee/setup/work-structures/job-grades",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"employee",
+								"setup",
+								"work-structures",
+								"job-grades"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "JobGrade - Create (needs JobGrade-Create)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "X-User-Id",
+								"value": "{{user_id}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"code\": \"JG-1\",\n  \"name\": \"Junior\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/employee/setup/work-structures/job-grades",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"employee",
+								"setup",
+								"work-structures",
+								"job-grades"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "JobGrade - Export (needs JobGrade-Export)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-User-Id",
+								"value": "{{user_id}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/employee/setup/work-structures/job-grades/export",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"employee",
+								"setup",
+								"work-structures",
+								"job-grades",
+								"export"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Simulate perms (no user) — List",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-Permissions",
+								"value": "JobGrade-List",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/employee/setup/work-structures/job-grades",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"employee",
+								"setup",
+								"work-structures",
+								"job-grades"
+							]
+						},
+						"description": "Quick test without creating/assigning a user/role."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "0 - Health",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/health",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"health"
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}
